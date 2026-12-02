@@ -1,0 +1,164 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
+<title>Scriptroom</title>
+<meta name="description" content="Write screenplays anywhere. Invite-only.">
+<meta name="theme-color" content="#e9e7e1" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#121316" media="(prefers-color-scheme: dark)">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="Scriptroom">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icon-192.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Courier+Prime:ital,wght@0,400;0,700;1,400&family=Work+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<!-- ============ AUTH ============ -->
+<section id="vAuth" class="view" hidden>
+  <div class="auth">
+    <div class="authPitch">
+      <div class="brand big"><span class="mark" aria-hidden="true"></span>Scriptroom</div>
+      <h1>Write the script. We'll handle the margins.</h1>
+      <p class="lede">Proper screenplay formatting as you type, on your phone, tablet or computer. Your pages sync everywhere you sign in.</p>
+      <div class="demoPage" aria-hidden="true">
+        <div class="dl s">INT. ALL-NIGHT DINER - 3 AM</div>
+        <div class="dl a">Rain on the windows. MAYA (30s) slides a napkin across the counter. On it: a map.</div>
+        <div class="dl c">MAYA</div>
+        <div class="dl p">quietly</div>
+        <div class="dl d">You said you'd never go back.</div>
+        <div class="dl c">EDDIE</div>
+        <div class="dl d">I said a lot of things.<span class="caret"></span></div>
+      </div>
+    </div>
+    <div class="authCard">
+      <div class="tabs" role="tablist">
+        <button role="tab" id="tabIn" aria-selected="true">Log in</button>
+        <button role="tab" id="tabUp" aria-selected="false">Sign up</button>
+      </div>
+      <form id="fIn" class="form">
+        <label>Email<input id="inEmail" type="email" autocomplete="email" required></label>
+        <label>Password<input id="inPass" type="password" autocomplete="current-password" required></label>
+        <button class="btn primary wide" type="submit">Log in</button>
+        <p class="err" id="inErr" role="alert"></p>
+      </form>
+      <form id="fUp" class="form" hidden>
+        <label>Your name<input id="upName" autocomplete="name" maxlength="60" required></label>
+        <label>Email<input id="upEmail" type="email" autocomplete="email" required></label>
+        <label>Password <small>(8+ characters)</small><input id="upPass" type="password" autocomplete="new-password" minlength="8" required></label>
+        <label>Signup code<input id="upCode" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="XXX-XXXX-XXXX" required></label>
+        <button class="btn primary wide" type="submit">Create account</button>
+        <p class="hint">Scriptroom is invite-only. Ask whoever sent you here for a code.</p>
+        <p class="err" id="upErr" role="alert"></p>
+      </form>
+    </div>
+  </div>
+</section>
+
+<!-- ============ LIBRARY ============ -->
+<section id="vLib" class="view" hidden>
+  <header class="top">
+    <div class="brand"><span class="mark" aria-hidden="true"></span>Scriptroom</div>
+    <div class="grow"></div>
+    <button class="btn ghost" id="btnAcct" aria-haspopup="true"><span class="avatar" id="avatar"></span><span id="acctName" class="hideSm"></span></button>
+  </header>
+  <main class="lib">
+    <div class="libHead">
+      <h2>Your scripts</h2>
+      <div class="libTools">
+        <input id="libSearch" type="search" placeholder="Search scripts" aria-label="Search scripts">
+        <select id="libSort" aria-label="Sort"><option value="recent">Recent</option><option value="title">Title</option></select>
+        <label class="btn" for="importFile">Import</label>
+        <input type="file" id="importFile" accept=".fountain,.txt,.fdx,.spmd,text/plain" hidden>
+        <button class="btn primary" id="btnNew">New script</button>
+      </div>
+    </div>
+    <div id="libGrid" class="grid"></div>
+  </main>
+</section>
+
+<!-- ============ EDITOR ============ -->
+<section id="vEd" class="view" hidden>
+  <header class="top ed">
+    <button class="btn icon ghost" id="btnBack" aria-label="Back to scripts" title="Back to scripts"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button>
+    <button class="btn icon ghost" id="btnSide" aria-label="Outline" title="Outline (scenes, characters, notes)"><svg viewBox="0 0 24 24"><path d="M4 6h16M4 12h10M4 18h13"/></svg></button>
+    <button class="titleBtn" id="edTitle" title="Title page &amp; details"></button>
+    <span class="stat hideSm" id="edStats"></span>
+    <span class="save" id="saveState" aria-live="polite"></span>
+    <div class="grow"></div>
+    <button class="btn icon ghost hideSm" id="btnUndo" title="Undo (Ctrl+Z)" aria-label="Undo"><svg viewBox="0 0 24 24"><path d="M9 7L4 12l5 5M4 12h11a5 5 0 010 10h-2"/></svg></button>
+    <button class="btn icon ghost hideSm" id="btnRedo" title="Redo (Ctrl+Shift+Z)" aria-label="Redo"><svg viewBox="0 0 24 24"><path d="M15 7l5 5-5 5M20 12H9a5 5 0 000 10h2"/></svg></button>
+    <button class="btn icon ghost" id="btnFind" title="Find &amp; replace (Ctrl+F)" aria-label="Find and replace"><svg viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="6"/><path d="M15 15l5.5 5.5"/></svg></button>
+    <button class="btn icon ghost" id="btnFocus" title="Focus mode" aria-label="Focus mode"><svg viewBox="0 0 24 24"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button>
+    <button class="btn" id="btnExport">Export</button>
+  </header>
+
+  <div class="findBar" id="findBar" hidden>
+    <input id="fq" placeholder="Find" aria-label="Find">
+    <input id="fr" placeholder="Replace with" aria-label="Replace with">
+    <button class="btn" id="fNext">Next</button>
+    <button class="btn" id="fRep">Replace</button>
+    <button class="btn" id="fAll">All</button>
+    <span class="fCount" id="fCount"></span>
+    <button class="btn icon ghost" id="fClose" aria-label="Close find"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+  </div>
+
+  <div class="edBody">
+    <aside class="side" id="side">
+      <div class="sideTabs" role="tablist">
+        <button data-p="scenes" aria-selected="true">Scenes</button>
+        <button data-p="chars" aria-selected="false">Characters</button>
+        <button data-p="notes" aria-selected="false">Notes</button>
+        <button data-p="vers" aria-selected="false">Versions</button>
+      </div>
+      <div class="pane" id="pScenes"></div>
+      <div class="pane" id="pChars" hidden></div>
+      <div class="pane" id="pNotes" hidden><textarea id="notes" placeholder="Ideas, research, beat sheet, anything. Saved with this script."></textarea></div>
+      <div class="pane" id="pVers" hidden>
+        <form id="verForm" class="verForm"><input id="verName" placeholder="Name this version (e.g. Draft 2)" maxlength="80"><button class="btn primary">Save</button></form>
+        <div id="verList"></div>
+      </div>
+    </aside>
+    <div class="scrim" id="scrim"></div>
+    <div class="desk" id="desk">
+      <div class="paper">
+        <div id="page" class="page" contenteditable="true" spellcheck="true" autocapitalize="sentences" aria-label="Screenplay" role="textbox" aria-multiline="true"></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="dock" id="dock">
+    <div class="sugg" id="sugg"></div>
+    <div class="types" id="types">
+      <button data-t="scene" title="Scene heading (Ctrl+1)"><span class="lg">Scene</span><span class="sh">Scene</span></button>
+      <button data-t="action" title="Action (Ctrl+2)"><span class="lg">Action</span><span class="sh">Action</span></button>
+      <button data-t="character" title="Character (Ctrl+3)"><span class="lg">Character</span><span class="sh">Char</span></button>
+      <button data-t="paren" title="Parenthetical (Ctrl+4)"><span class="lg">Paren</span><span class="sh">Paren</span></button>
+      <button data-t="dialogue" title="Dialogue (Ctrl+5)"><span class="lg">Dialogue</span><span class="sh">Dial</span></button>
+      <button data-t="transition" title="Transition (Ctrl+6)"><span class="lg">Trans.</span><span class="sh">Trans</span></button>
+      <span class="dockSep showSm"></span>
+      <button class="showSm" id="mUndo" aria-label="Undo"><svg viewBox="0 0 24 24"><path d="M9 7L4 12l5 5M4 12h11a5 5 0 010 10h-2"/></svg></button>
+      <button class="showSm" id="mRedo" aria-label="Redo"><svg viewBox="0 0 24 24"><path d="M15 7l5 5-5 5M20 12H9a5 5 0 000 10h2"/></svg></button>
+    </div>
+    <div class="keys hideSm">Enter: next element · Tab: change element · Empty line + Enter: switch Action/Character</div>
+  </div>
+</section>
+
+<!-- ============ MENUS / DIALOGS ============ -->
+<div class="menu" id="menu" hidden></div>
+<div class="modalWrap" id="modal" hidden><div class="modal" role="dialog" aria-modal="true" id="modalBox"></div></div>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+<div id="print" aria-hidden="true"></div>
+<div class="boot" id="boot"><span class="mark" aria-hidden="true"></span></div>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
